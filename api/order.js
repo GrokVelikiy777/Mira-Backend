@@ -102,9 +102,16 @@ function getBerlinNow() {
 
 /* Границы включительно снизу, исключительно сверху — в 11:30 уже
    открыто, после 14:30 уже нет (тот же принцип, что на сайте). */
+/* Sondertage (Feiertage / zusätzliche Öffnungstage): Datum -> Zeitfenster,
+   [] = geschlossen. Gilt vor ORDER_HOURS. Identisch mit ORDER_SPECIAL im index.html. */
+const ORDER_SPECIAL = {"2026-12-21": [[11, 0, 21, 30]], "2026-12-28": [[11, 0, 21, 30]], "2026-12-24": [], "2027-01-01": []};
+
 function isOrderingOpenNow() {
   const now = getBerlinNow();
-  const windows = ORDER_HOURS[now.weekday] || [];
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const windows = Object.prototype.hasOwnProperty.call(ORDER_SPECIAL, today)
+    ? ORDER_SPECIAL[today]
+    : (ORDER_HOURS[now.weekday] || []);
   return windows.some((w) => now.minutes >= (w[0] * 60 + w[1]) && now.minutes < (w[2] * 60 + w[3]));
 }
 
